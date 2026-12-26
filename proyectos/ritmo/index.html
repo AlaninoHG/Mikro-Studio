@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ritmo — Tu enfoque, por bloques</title>
+  <meta name="description" content="Ritmo: temporizador de enfoque con bloques de 25 minutos y pausas cortas. Anota en qué trabajas, mira cuánto llevas hoy y escucha un aviso suave al terminar. Sin cuentas, sin descargas.">
+  <meta name="theme-color" content="#f4ecdd">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../../assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <script>
+    (function () { try { var l = localStorage.getItem('ac-lang'); document.documentElement.lang = (l === 'en') ? 'en' : 'es'; } catch (e) {} })();
+  </script>
+  <link rel="stylesheet" href="ritmo.css">
+  <script src="../demo-trial.js"></script>
+</head>
+<body>
+  <div class="paper" aria-hidden="true"><i class="arc a1"></i><i class="arc a2"></i></div>
+
+  <header class="masthead">
+    <div class="wrap mast-in">
+      <a class="brand" href="../../index.html" aria-label="Mikro Studio — portafolio">
+        <span class="brand-mark" aria-hidden="true">R<i>.</i></span>
+        <span class="brand-txt">
+          <strong>Ritmo</strong>
+          <small data-i="tagline">Tu enfoque, por bloques.</small>
+        </span>
+      </a>
+      <div class="mast-tools">
+        <button type="button" class="tool sound" id="soundBtn" aria-pressed="true" aria-label="Aviso sonoro" data-i-aria="sound">
+          <svg class="ico on" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10v4h3.5L13 17.5v-11L8.5 10H5Z"/><path d="M16 9.5a4 4 0 0 1 0 5M18.5 7a7.5 7.5 0 0 1 0 10"/></svg>
+          <svg class="ico off" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10v4h3.5L13 17.5v-11L8.5 10H5Z"/><path d="m16.5 10 4 4M20.5 10l-4 4"/></svg>
+        </button>
+        <div class="lang" role="group" aria-label="Idioma / Language">
+          <button type="button" data-lang="es" aria-pressed="true">ES</button>
+          <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <a class="tool back" href="../../index.html#proyectos">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg>
+          <span data-i="back">Portafolio</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap spread">
+    <!-- ============ ESCENARIO DEL TEMPORIZADOR ============ -->
+    <section class="stage" id="stage" data-mode="focus" aria-label="Temporizador de enfoque" data-i-aria="stageLabel">
+      <div class="modes" role="tablist" aria-label="Modo" data-i-aria="modeLabel">
+        <button type="button" role="tab" data-mode="focus" aria-selected="true"><span data-i="mode.focus">Enfoque</span><small>25</small></button>
+        <button type="button" role="tab" data-mode="short" aria-selected="false"><span data-i="mode.short">Pausa corta</span><small>5</small></button>
+        <button type="button" role="tab" data-mode="long" aria-selected="false"><span data-i="mode.long">Pausa larga</span><small>15</small></button>
+      </div>
+
+      <div class="dial-wrap">
+        <svg class="dial" viewBox="0 0 360 360" aria-hidden="true">
+          <g id="ticks"></g>
+          <circle class="dial-bg" cx="180" cy="180" r="146"/>
+          <circle class="dial-fg" id="dialFg" cx="180" cy="180" r="146"/>
+        </svg>
+        <div class="dial-center">
+          <span class="dial-mode" id="dialMode">Enfoque</span>
+          <span class="dial-time" id="timeText" role="timer" aria-live="off">25:00</span>
+          <span class="dial-cycle" id="cycleTxt">Ciclo 1 de 4</span>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button type="button" class="btn-start" id="startBtn">
+          <svg class="ico ico-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5L8 5.5Z"/></svg>
+          <svg class="ico ico-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13M15.5 5.5v13"/></svg>
+          <span id="startLabel">Empezar</span>
+        </button>
+        <button type="button" class="btn-round" id="resetBtn" aria-label="Reiniciar bloque" data-i-aria="resetLabel">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4.5h4.5"/></svg>
+        </button>
+        <button type="button" class="btn-round" id="skipBtn" aria-label="Saltar al siguiente bloque" data-i-aria="skipLabel">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l9 6-9 6V6Z"/><path d="M18 6v12"/></svg>
+        </button>
+      </div>
+      <p class="keys">
+        <kbd data-i="keySpace">Espacio</kbd> <span data-i="keyToggle">empezar / pausar</span>
+        <i aria-hidden="true">·</i>
+        <kbd>R</kbd> <span data-i="keyReset">reiniciar</span>
+      </p>
+
+      <div class="intent">
+        <label for="intent" data-i="intentLabel">¿En qué te vas a enfocar?</label>
+        <input id="intent" type="text" maxlength="70" autocomplete="off" placeholder="Ej. Repasar apuntes de Sistemas…" data-i-ph="intentPh">
+      </div>
+    </section>
+
+    <!-- ============ REGISTRO DEL DÍA ============ -->
+    <aside class="side" aria-labelledby="logTitle">
+      <div class="side-head">
+        <span class="kicker" id="todayLabel">Hoy</span>
+        <span class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      </div>
+
+      <div class="today-total">
+        <span class="big" id="minTotal">0</span>
+        <span class="unit"><b data-i="minLabel">min</b><small data-i="minSub">de enfoque hoy</small></span>
+      </div>
+      <p class="blocks-line" id="blocksLine">—</p>
+
+      <div class="log-head">
+        <h2 id="logTitle" data-i="logTitle">Registro de hoy</h2>
+        <button type="button" class="clear" id="clearBtn" hidden><span data-i="clear">Borrar registro</span></button>
+      </div>
+      <ol class="log" id="log"></ol>
+      <p class="log-empty" id="logEmpty" data-i="logEmpty">Aún no completas bloques hoy. El primero dura 25 minutos.</p>
+
+      <blockquote class="note-quote">
+        <span data-i="quote">Una cosa a la vez. El resto puede esperar 25 minutos.</span>
+      </blockquote>
+    </aside>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-in">
+      <p data-i="footNote">Tu registro se guarda solo en este navegador. Sin cuentas, sin servidores.</p>
+      <p>Ritmo · <a href="../../index.html">Mikro Studio</a></p>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="ritmo.js"></script>
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pulso — Tus gastos del día</title>
+  <meta name="description" content="Pulso: anota tus gastos del día en dos toques y mira cuánto llevas frente a tu presupuesto diario. Sin cuentas, sin servidores: todo se guarda en tu navegador.">
+  <meta name="theme-color" content="#070a08">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../../assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <script>
+    (function () { try { var l = localStorage.getItem('ac-lang'); document.documentElement.lang = (l === 'en') ? 'en' : 'es'; } catch (e) {} })();
+  </script>
+  <link rel="stylesheet" href="pulso.css">
+  <script src="../demo-trial.js"></script>
+</head>
+<body>
+  <div class="bg-decor" aria-hidden="true"><i class="g1"></i><i class="g2"></i><i class="grid"></i></div>
+
+  <header class="topbar">
+    <a class="brand" href="../../index.html" aria-label="Mikro Studio — portafolio">
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M2 12h4l2.2-6 3.6 12L14 9l1.6 3H22"/></svg>
+      </span>
+      <span class="brand-txt">
+        <strong>Pulso</strong>
+        <small data-i="tagline">Tus gastos del día, de un vistazo.</small>
+      </span>
+    </a>
+    <div class="top-tools">
+      <div class="lang" role="group" aria-label="Idioma / Language">
+        <button type="button" data-lang="es" aria-pressed="true">ES</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <button type="button" class="ghost reset" id="resetBtn">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4.5h4.5"/></svg>
+        <span id="resetLabel" data-i="reset">Reiniciar</span>
+      </button>
+      <a class="ghost back" href="../../index.html#proyectos">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg>
+        <span data-i="back">Portafolio</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="wrap app">
+
+    <!-- ============ COLUMNA A ============ -->
+    <div class="col">
+      <!-- HOY -->
+      <section class="panel today" aria-labelledby="todayTitle">
+        <div class="today-head">
+          <div>
+            <span class="eyebrow" id="todayTitle"><span data-i="today">Hoy</span> · <span id="todayDate">—</span></span>
+            <div class="total-row">
+              <span class="total-cur">RD$</span>
+              <span class="total" id="todayTotal">0</span>
+              <span class="total-goal">/ <span id="budgetAmt">1,500</span></span>
+            </div>
+          </div>
+          <div class="ring" id="ring">
+            <svg viewBox="0 0 140 140" aria-hidden="true">
+              <circle class="ring-bg" cx="70" cy="70" r="58"/>
+              <circle class="ring-fg" id="ringFg" cx="70" cy="70" r="58"/>
+            </svg>
+            <div class="ring-txt">
+              <b id="ringPct">0%</b>
+              <small data-i="used">usado</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="today-foot">
+          <span class="status" id="budgetStatus" data-state="ok"><i aria-hidden="true"></i><span id="budgetStatusTxt">Vas bien</span></span>
+          <span class="remaining" id="remaining">—</span>
+        </div>
+
+        <form class="add" id="addForm" novalidate autocomplete="off">
+          <label class="sr-only" for="amount" data-i="amountLabel">Monto del gasto</label>
+          <div class="amount-row" id="amountRow">
+            <span class="prefix" aria-hidden="true">RD$</span>
+            <input id="amount" name="amount" type="text" inputmode="decimal" placeholder="0.00" maxlength="9" aria-label="Monto del gasto" data-i-aria="amountLabel">
+            <button type="submit" class="add-btn">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              <span data-i="add">Anotar gasto</span>
+            </button>
+          </div>
+          <div class="cats" id="cats" role="group" aria-label="Categoría" data-i-aria="catLabel"></div>
+          <label class="sr-only" for="note" data-i="noteLabel">Nota</label>
+          <input class="note-in" id="note" name="note" type="text" maxlength="42" placeholder="Nota (opcional): ej. colmado, metro…" data-i-ph="notePh">
+        </form>
+      </section>
+
+      <!-- 7 DÍAS -->
+      <section class="panel chart-panel" aria-labelledby="chartTitle">
+        <div class="panel-head">
+          <h2 id="chartTitle" data-i="chartTitle">Últimos 7 días</h2>
+          <span class="legend"><i aria-hidden="true"></i><span data-i="legendBudget">Presupuesto</span> <b id="legendBudgetAmt">RD$ 1,500</b></span>
+        </div>
+        <div class="bars-wrap">
+          <div class="bars" id="bars"></div>
+          <div class="budget-line" id="budgetLine" aria-hidden="true"><span></span></div>
+        </div>
+        <div class="mini-stats">
+          <div class="ms"><span data-i="statAvg">Media diaria</span><b id="statAvg">RD$ 0</b></div>
+          <div class="ms"><span data-i="statTop">Día más caro</span><b id="statTop">—</b></div>
+          <div class="ms"><span data-i="statCount">Gastos hoy</span><b id="statCount">0</b></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ============ COLUMNA B ============ -->
+    <div class="col">
+      <!-- MOVIMIENTOS -->
+      <section class="panel list-panel" aria-labelledby="listTitle">
+        <div class="panel-head">
+          <h2 id="listTitle" data-i="listTitle">Movimientos de hoy</h2>
+          <span class="badge" id="todayCount">0</span>
+        </div>
+        <ul class="tx-list" id="txList"></ul>
+        <div class="empty" id="emptyState" hidden>
+          <span class="empty-ic" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M5.5 8h13l1 12h-15l1-12Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>
+          </span>
+          <p class="empty-t" data-i="emptyT">Sin gastos hoy.</p>
+          <p class="empty-s" data-i="emptyS">Anota el primero arriba o carga unos datos de ejemplo para ver cómo funciona.</p>
+          <button type="button" class="ghost lime" id="sampleBtn" data-i="sample">Cargar datos de ejemplo</button>
+        </div>
+      </section>
+
+      <!-- POR CATEGORÍA -->
+      <section class="panel cats-panel" aria-labelledby="catsTitle">
+        <div class="panel-head">
+          <h2 id="catsTitle" data-i="catsTitle">Por categoría · 7 días</h2>
+          <span class="total-chip" id="weekTotal">RD$ 0</span>
+        </div>
+        <ul class="break" id="catBreak"></ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-in">
+      <p>
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg>
+        <span data-i="footNote">Tus datos se guardan solo en este navegador. Sin cuentas, sin servidores.</span>
+      </p>
+      <p class="foot-by">Pulso · <a href="../../index.html">Mikro Studio</a></p>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="pulso.js"></script>
+</body>
+</html>
