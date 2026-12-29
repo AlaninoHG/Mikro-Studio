@@ -1,5 +1,4 @@
-/* Ritmo — temporizador de enfoque. Estilo editorial cálido: crema, serif y terracota. */
-@font-face { font-family: 'Fraunces'; src: url('../../assets/fonts/fraunces.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; }
+/* Ritmo — temporizador de enfoque. Estilo sereno: salvia, trazo fino y aire. */
 @font-face { font-family: 'Inter'; src: url('../../assets/fonts/inter.woff2') format('woff2'); font-weight: 300 800; font-style: normal; font-display: swap; }
 @font-face { font-family: 'JetBrains Mono'; src: url('../../assets/fonts/jetbrains-mono.woff2') format('woff2'); font-weight: 300 700; font-style: normal; font-display: swap; }
 
@@ -17,7 +16,7 @@
   --green: #3d6b52;
   --gold: #c99a3f;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --font-d: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-d: 'Inter', 'Segoe UI', system-ui, sans-serif;
   --font-b: 'Inter', 'Segoe UI', system-ui, sans-serif;
   --font-m: 'JetBrains Mono', Consolas, ui-monospace, monospace;
 }
@@ -126,7 +125,7 @@ a { color: inherit; text-decoration: none; }
 
 .btn-round { width: 50px; height: 50px; border-radius: 50%; border: 1px solid var(--line-2); background: rgba(255, 253, 248, 0.5); color: var(--ink-2); display: grid; place-items: center; cursor: pointer; transition: border-color 0.2s, background 0.2s, transform 0.25s var(--ease), color 0.2s; }
 .btn-round:hover { border-color: var(--ink); background: var(--paper); color: var(--terra); }
-.btn-round:active { transform: scale(0.94) rotate(-12deg); }
+.btn-round:active { transform: scale(0.94); }
 
 .keys { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.95rem; font-size: 0.72rem; color: var(--muted); }
 .keys i { font-style: normal; color: var(--faint); margin: 0 0.15rem; }
@@ -203,6 +202,91 @@ kbd { font-family: var(--font-m); font-size: 0.62rem; color: var(--ink-2); backg
   .note-quote { font-size: 1.06rem; }
   .intent input { font-size: 1.1rem; }
 }
+
+/* ==========================================================================
+   Ritmo v2 — zen botánico: salvia, trazo fino y hojas
+   ========================================================================== */
+:root {
+  --bg: #e8efe3;
+  --paper: #f8faf3;
+  --ink: #182a20;
+  --ink-2: #33473b;
+  --muted: #5f7366;
+  --faint: #84978a;
+  --line: #d3dfd2;
+  --line-2: #bed0c0;
+  --terra: #2f7d5b;
+  --terra-soft: rgba(47, 125, 91, 0.1);
+  --green: #2f7d5b;
+  --gold: #b9893c;
+  --font-d: 'Inter', 'Segoe UI', system-ui, sans-serif;
+}
+body { font-weight: 300; letter-spacing: 0.005em; }
+::selection { background: rgba(47, 125, 91, 0.2); color: var(--ink); }
+.paper {
+  background:
+    radial-gradient(70rem 46rem at 88% -12%, rgba(47, 125, 91, 0.2), transparent 62%),
+    radial-gradient(56rem 44rem at -12% 104%, rgba(185, 137, 60, 0.13), transparent 62%),
+    linear-gradient(180deg, #eef3ea, #e1eadd);
+}
+.paper .arc { border-radius: 50%; border-color: rgba(47, 125, 91, 0.14); }
+.paper .a2 { border-color: rgba(185, 137, 60, 0.26); }
+.paper::before, .paper::after { display: none; }
+
+.brand-mark {
+  border-radius: 50%; border-color: var(--green); color: var(--green);
+  font-family: var(--font-b); font-weight: 300; font-size: 1.2rem;
+}
+.brand-mark i { color: var(--gold); }
+.brand-txt strong { font-family: var(--font-b); font-weight: 300; font-size: 1.05rem; letter-spacing: 0.14em; text-transform: uppercase; }
+.brand-txt small { font-weight: 300; }
+.lang { border-radius: 14px; }
+.lang button { border-radius: 10px; }
+.lang button[aria-pressed='true'] { background: var(--green); color: #f8faf3; }
+.tool { background: rgba(248, 250, 243, 0.6); font-weight: 300; }
+.tool:hover { border-color: var(--green); color: var(--green); }
+
+.modes button { font-weight: 300; letter-spacing: 0.03em; }
+.modes button::after { background: var(--green); }
+.modes button[aria-selected='true'] small { color: var(--gold); }
+.dial-bg { stroke: #cfdccf; stroke-width: 2.5; }
+.dial-fg { stroke-width: 3.5; }
+.dial .tick { stroke: #c3d3c4; }
+.dial .tick.major { stroke: var(--green); opacity: 0.5; }
+.dial-mode { color: var(--gold); font-weight: 600; }
+.dial-time { font-weight: 200; letter-spacing: -0.04em; }
+.dial-cycle { color: var(--muted); }
+
+.btn-start {
+  background: var(--green); color: #f8faf3; font-family: var(--font-b); font-weight: 400;
+  letter-spacing: 0.06em; text-transform: uppercase; font-size: 0.98rem;
+  box-shadow: 0 18px 30px -20px rgba(47, 125, 91, 0.85);
+}
+.btn-start:hover { background: #276b4d; box-shadow: 0 22px 34px -20px rgba(47, 125, 91, 0.85); }
+.btn-start.is-running { background: #1f5a41; box-shadow: 0 18px 30px -20px rgba(24, 42, 32, 0.8); }
+.btn-round { background: rgba(248, 250, 243, 0.6); }
+.btn-round:hover { border-color: var(--green); color: var(--green); }
+.intent input { font-family: var(--font-b); font-weight: 300; font-size: 1.3rem; }
+.intent input:focus { border-color: var(--green); }
+
+.side { border-left-color: var(--line-2); }
+.kicker { color: var(--gold); }
+.dots i.on { background: var(--green); border-color: var(--green); }
+.today-total .big { font-weight: 200; }
+.today-total .unit b { color: var(--green); }
+.log-head { border-bottom: 1px solid var(--green); }
+.log-head h2 { font-family: var(--font-b); font-weight: 400; font-size: 0.86rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-2); }
+.log-intent { font-weight: 300; }
+.log-min { color: var(--green); }
+.clear:hover, .clear.confirm { color: var(--gold); }
+.note-quote {
+  font-family: var(--font-b); font-style: normal; font-weight: 300;
+  border-left: 2px solid var(--gold); font-size: 1.2rem; line-height: 1.45;
+}
+.foot { border-top-color: var(--line); }
+.foot a:hover { color: var(--green); }
+.toast { background: #182a20; border-radius: 14px; }
+@media (max-width: 920px) { .side { border-top-color: var(--line-2); } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }

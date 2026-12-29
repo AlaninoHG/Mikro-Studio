@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="robots" content="index, follow, max-image-preview:large, noai, noimageai">
+  <title>Arena — Demo de panel gaming</title>
+  <meta name="description" content="Arena: demo de panel gaming con estadísticas de partidas, grupos de jugadores y llamada de voz en grupo simulada. Personalizable para tu comunidad.">
+  <meta name="theme-color" content="#0a0912">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../../assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <script>
+    (function () { try { var l = localStorage.getItem('ac-lang'); document.documentElement.lang = (l === 'en') ? 'en' : 'es'; } catch (e) {} })();
+  </script>
+  <link rel="stylesheet" href="arena.css?v=10">
+  <script src="../demo-trial.js?v=10"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-in">
+      <a class="brand" href="../../index.html" aria-label="Mikro Studio — portafolio">
+        <span class="logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M7 8.5h10a4.5 4.5 0 0 1 4.4 5.4l-.7 3.2a2.6 2.6 0 0 1-4.5 1.1L14.8 16h-5.6l-1.4 2.2a2.6 2.6 0 0 1-4.5-1.1l-.7-3.2A4.5 4.5 0 0 1 7 8.5Z"/><path d="M8 11v3M6.5 12.5h3"/><circle cx="15.6" cy="11.8" r=".9"/><circle cx="18" cy="13.6" r=".9"/></svg>
+        </span>
+        <span class="brand-txt">
+          <strong>Arena</strong>
+          <small data-i="brandSub">Arena · Demo gaming</small>
+        </span>
+      </a>
+      <div class="top-tools">
+        <div class="lang" role="group" aria-label="Idioma / Language">
+          <button type="button" data-lang="es" aria-pressed="true">ES</button>
+          <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <button type="button" class="ghost reset" id="resetBtn">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4.5h4.5"/></svg>
+          <span id="resetLabel" data-i="reset">Reiniciar</span>
+        </button>
+        <a class="ghost back" href="../../index.html#proyectos">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg>
+          <span data-i="back">Portafolio</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap app">
+    <aside class="demo-note" role="note">
+      <span class="demo-note-ic" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3.5 12.5 8.5 4.7 8.5-4.7"/><path d="m3.5 16.5 8.5 4.7 8.5-4.7"/></svg>
+      </span>
+      <p><b data-i="noteB">Demo para comunidades gaming.</b> <span data-i="noteT">«Arena» es solo el nombre de esta demo: el panel, los grupos y la llamada se adaptan a tu comunidad.</span></p>
+    </aside>
+
+    <div class="tabs" role="tablist" aria-label="Vistas de la demo" data-i-aria="tabsAria">
+      <button type="button" role="tab" id="tabPanel" aria-selected="true" aria-controls="panelPanel" data-view="panel">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16"/><path d="m7.5 14 3.5-4 3 2.5 4.5-6"/></svg>
+        <span data-i="tabPanel">Panel</span>
+      </button>
+      <button type="button" role="tab" id="tabGroups" aria-selected="false" aria-controls="panelGroups" data-view="groups" tabindex="-1">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="16.8" cy="9.5" r="2.5"/><path d="M16.5 14.5c2.2.2 3.7 1.7 4.2 4.3"/></svg>
+        <span data-i="tabGroups">Grupos</span>
+        <em class="tab-badge" id="groupsBadge" hidden>1</em>
+      </button>
+      <button type="button" role="tab" id="tabCall" aria-selected="false" aria-controls="panelCall" data-view="call" tabindex="-1">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 15v-3a7.5 7.5 0 0 1 15 0v3"/><rect x="3.5" y="13.5" width="4" height="6" rx="2"/><rect x="16.5" y="13.5" width="4" height="6" rx="2"/><path d="M19.5 19.5c0 1.4-1.6 2-3.5 2"/></svg>
+        <span data-i="tabCall">Llamada</span>
+        <em class="tab-dot" id="callDot" aria-hidden="true" hidden></em>
+      </button>
+    </div>
+
+    <!-- ============ PANEL: PERFIL + ESTADÍSTICAS ============ -->
+    <section id="panelPanel" role="tabpanel" aria-labelledby="tabPanel">
+      <div class="profile">
+        <span class="pf-av" id="pfAvatar" aria-hidden="true">N</span>
+        <div class="pf-id">
+          <label class="lbl" for="tagInput" data-i="profileLabel">Tu nombre de jugador</label>
+          <input id="tagInput" class="tag-input" type="text" maxlength="16" value="Nova" autocomplete="off" spellcheck="false">
+          <span class="pf-hint" data-i="profileHint">Se guarda en este navegador</span>
+        </div>
+        <div class="pf-lvl">
+          <div class="lvl-top">
+            <small data-i="lvl">Nivel</small>
+            <span class="rank" id="rankChip">Recluta</span>
+          </div>
+          <b class="lvl-big" id="lvlNum">2</b>
+          <div class="xp" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="14" id="xpWrap"><i id="xpBar"></i></div>
+          <small class="xp-txt" id="xpTxt">14 / 100 XP</small>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat" data-k="matches">
+          <span class="stat-ic" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M7 8.5h10a4.5 4.5 0 0 1 4.4 5.4l-.7 3.2a2.6 2.6 0 0 1-4.5 1.1L14.8 16h-5.6l-1.4 2.2a2.6 2.6 0 0 1-4.5-1.1l-.7-3.2A4.5 4.5 0 0 1 7 8.5Z"/><path d="M8 11v3M6.5 12.5h3"/><circle cx="15.6" cy="11.8" r=".9"/><circle cx="18" cy="13.6" r=".9"/></svg></span>
+          <div><small data-i="stMatches">Partidas</small><b id="stMatches">0</b></div>
+        </div>
+        <div class="stat" data-k="wins">
+          <span class="stat-ic" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M8 4h8v4.5a4 4 0 0 1-8 0V4Z"/><path d="M8 5.5H5.5a2.3 2.3 0 0 0 2.4 3M16 5.5h2.5a2.3 2.3 0 0 1-2.4 3"/><path d="M12 12.5V16M8.5 20h7M10 16h4v4h-4z"/></svg></span>
+          <div><small data-i="stWins">Victorias</small><b id="stWins">0</b></div>
+        </div>
+        <div class="stat" data-k="rate">
+          <span class="stat-ic" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M4 19V5M4 19h16"/><path d="m7.5 14 3.5-4 3 2.5 4.5-6"/></svg></span>
+          <div><small data-i="stRate">% de victorias</small><b id="stRate">0%</b></div>
+        </div>
+        <div class="stat" data-k="kd">
+          <span class="stat-ic" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/></svg></span>
+          <div><small data-i="stKd">K/D</small><b id="stKd">0.00</b></div>
+        </div>
+      </div>
+
+      <div class="panel-grid">
+        <form class="panel-card" id="matchForm" novalidate autocomplete="off">
+          <h3 data-i="regT">Registrar partida</h3>
+          <div class="field">
+            <label for="gameSel" data-i="gameLabel">Juego</label>
+            <select id="gameSel"></select>
+          </div>
+          <div class="field">
+            <span class="lbl" data-i="resultLabel">Resultado</span>
+            <div class="seg seg-big" id="resultSeg" role="group" aria-label="Resultado" data-i-aria="resultLabel">
+              <button type="button" data-res="win" aria-pressed="true">Victoria</button>
+              <button type="button" data-res="loss" aria-pressed="false">Derrota</button>
+            </div>
+          </div>
+          <div class="kdr">
+            <div class="field">
+              <label for="killsIn" data-i="killsLabel">Bajas</label>
+              <input id="killsIn" type="number" inputmode="numeric" min="0" max="99" step="1" value="0">
+            </div>
+            <div class="field">
+              <label for="deathsIn" data-i="deathsLabel">Muertes</label>
+              <input id="deathsIn" type="number" inputmode="numeric" min="0" max="99" step="1" value="0">
+            </div>
+          </div>
+          <button type="submit" class="primary">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            <span data-i="saveMatch">Guardar partida</span>
+          </button>
+        </form>
+
+        <div class="panel-card list-card">
+          <h3 data-i="recentT">Últimas partidas</h3>
+          <ul class="match-list" id="matchList"></ul>
+          <div class="mini-empty" id="matchesEmpty" hidden>
+            <p class="me-t" data-i="noMatchesT">No hay partidas registradas.</p>
+            <p class="me-s" data-i="noMatchesS">Registra tu primera partida para ver tus estadísticas.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ GRUPOS ============ -->
+    <section id="panelGroups" role="tabpanel" aria-labelledby="tabGroups" hidden>
+      <p class="view-lead" data-i="groupsLead">Elige un grupo para unirte. Solo puedes estar en uno a la vez.</p>
+      <div class="group-grid" id="groupGrid"></div>
+    </section>
+
+    <!-- ============ LLAMADA DE GRUPO (SIMULADA) ============ -->
+    <section id="panelCall" role="tabpanel" aria-labelledby="tabCall" hidden>
+      <div class="call-empty" id="callEmpty">
+        <span class="ce-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.5 15v-3a7.5 7.5 0 0 1 15 0v3"/><rect x="3.5" y="13.5" width="4" height="6" rx="2"/><rect x="16.5" y="13.5" width="4" height="6" rx="2"/><path d="M19.5 19.5c0 1.4-1.6 2-3.5 2"/></svg></span>
+        <p class="ce-t" data-i="callEmptyT">Aún no estás en ningún grupo.</p>
+        <p class="ce-s" data-i="callEmptyS">Únete a un grupo para probar la llamada de voz en grupo.</p>
+        <button type="button" class="primary sm" id="callGoGroups" data-i="callEmptyBtn">Ver grupos</button>
+      </div>
+
+      <div class="call" id="callRoom" hidden>
+        <div class="call-head">
+          <div class="call-title">
+            <span class="call-kicker" data-i="callKicker">Llamada de voz de grupo</span>
+            <h2 id="callGroupName">—</h2>
+          </div>
+          <div class="call-meta">
+            <span class="call-chip" id="callChip">Sin llamada</span>
+            <b class="call-time" id="callTime" role="timer">00:00</b>
+          </div>
+        </div>
+
+        <div class="stage" id="callStage"></div>
+
+        <div class="call-ctrls">
+          <button type="button" class="cbtn" id="micBtn" aria-pressed="false" disabled>
+            <svg class="ico ico-mic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3.5" width="6" height="10.5" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v3M9 21h6"/></svg>
+            <svg class="ico ico-mic-off" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3.5" width="6" height="10.5" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v3M9 21h6"/><path d="M4 4l16 16"/></svg>
+            <span data-i="micLabel">Silenciar micrófono</span>
+          </button>
+          <button type="button" class="cbtn" id="deafBtn" aria-pressed="false" disabled>
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 15v-3a7.5 7.5 0 0 1 15 0v3"/><rect x="3.5" y="13.5" width="4" height="6" rx="2"/><rect x="16.5" y="13.5" width="4" height="6" rx="2"/></svg>
+            <span data-i="deafLabel">Silenciar audio</span>
+          </button>
+          <button type="button" class="primary sm" id="callToggle">Unirse a la llamada</button>
+        </div>
+
+        <p class="call-note">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 7.8h.01"/></svg>
+          <span data-i="callNote">Simulación: la demo reproduce la experiencia de una llamada de grupo, pero no transmite audio real.</span>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-in">
+      <p>
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg>
+        <span data-i="footNote">Demo de Mikro Studio: tus estadísticas y grupos se guardan solo en este navegador.</span>
+      </p>
+      <p class="foot-by">Arena · <a href="../../index.html">Mikro Studio</a></p>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="arena.js?v=10"></script>
+</body>
+</html>

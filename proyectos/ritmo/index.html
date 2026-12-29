@@ -3,17 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="robots" content="index, follow, max-image-preview:large, noai, noimageai">
   <title>Ritmo — Tu enfoque, por bloques</title>
   <meta name="description" content="Ritmo: temporizador de enfoque con bloques de 25 minutos y pausas cortas. Anota en qué trabajas, mira cuánto llevas hoy y escucha un aviso suave al terminar. Sin cuentas, sin descargas.">
-  <meta name="theme-color" content="#f4ecdd">
+  <meta name="theme-color" content="#e8efe3">
   <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="../../assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
   <script>
     (function () { try { var l = localStorage.getItem('ac-lang'); document.documentElement.lang = (l === 'en') ? 'en' : 'es'; } catch (e) {} })();
   </script>
-  <link rel="stylesheet" href="ritmo.css">
-  <script src="../demo-trial.js"></script>
+  <link rel="stylesheet" href="ritmo.css?v=8">
+  <script src="../demo-trial.js?v=10"></script>
 </head>
 <body>
   <div class="paper" aria-hidden="true"><i class="arc a1"></i><i class="arc a2"></i></div>

@@ -1,0 +1,5 @@
+# Canal para reportar vulnerabilidades o uso fraudulento del sitio Mikro Studio.
+Contact: mailto:mikrostudio.dev@gmail.com
+Expires: 2027-12-28T23:59:59.000Z
+Preferred-Languages: es, en
+Canonical: https://mikrostudio.lat/.well-known/security.txt

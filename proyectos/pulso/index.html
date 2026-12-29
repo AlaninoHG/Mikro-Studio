@@ -3,6 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="robots" content="index, follow, max-image-preview:large, noai, noimageai">
   <title>Pulso — Tus gastos del día</title>
   <meta name="description" content="Pulso: anota tus gastos del día en dos toques y mira cuánto llevas frente a tu presupuesto diario. Sin cuentas, sin servidores: todo se guarda en tu navegador.">
   <meta name="theme-color" content="#070a08">
@@ -12,8 +15,8 @@
   <script>
     (function () { try { var l = localStorage.getItem('ac-lang'); document.documentElement.lang = (l === 'en') ? 'en' : 'es'; } catch (e) {} })();
   </script>
-  <link rel="stylesheet" href="pulso.css">
-  <script src="../demo-trial.js"></script>
+  <link rel="stylesheet" href="pulso.css?v=8">
+  <script src="../demo-trial.js?v=10"></script>
 </head>
 <body>
   <div class="bg-decor" aria-hidden="true"><i class="g1"></i><i class="g2"></i><i class="grid"></i></div>
