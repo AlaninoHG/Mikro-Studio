@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://uukouiptrosfaebqxxcg.supabase.co; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="robots" content="index, follow, max-image-preview:large, noai, noimageai">
   <meta name="author" content="Alan Castillo — Mikro Studio">
@@ -92,7 +92,7 @@
       #preloader .pl-tag { animation: none; opacity: .58; }
     }
   </style>
-  <link rel="stylesheet" href="css/styles.css?v=20">
+  <link rel="stylesheet" href="css/styles.css?v=21">
   <noscript><style>[data-reveal]{opacity:1!important;transform:none!important}.hero-anim{opacity:1!important;transform:none!important}#preloader{display:none!important}</style></noscript>
   <script type="application/ld+json">
   {
@@ -910,21 +910,33 @@
             <span class="eyebrow" data-i18n="op.eyebrow">05 — Opiniones</span>
             <h2 class="h2" data-i18n-html="op.h">Déjame tu opinión, <span class="grad">cuenta mucho.</span></h2>
           </div>
-          <p class="lead" data-i18n="op.lead">¿Trabajaste conmigo o probaste alguna de mis apps? Cuéntame qué te pareció. Leo cada opinión y publico las aprobadas aquí mismo.</p>
+          <p class="lead" data-i18n="op.lead">¿Trabajaste conmigo o probaste alguna de mis apps? Cuéntame qué te pareció. Tu opinión se publica al instante en el muro, a la vista de todos.</p>
         </div>
 
         <div class="opinions-grid is-solo">
           <div class="wall" data-reveal="left" hidden>
             <div class="wall-head">
               <h3 data-i18n="op.wall.t">Muro de opiniones</h3>
-              <span class="wall-count" id="opCount" aria-live="polite" hidden></span>
+              <div class="wall-tools">
+                <span class="wall-count" id="opCount" aria-live="polite" hidden></span>
+                <span class="op-admin-bar" id="opAdminBar" hidden>
+                  <span class="op-admin-who" data-i18n="op.admin.mode">Modo dueño</span>
+                  <b class="op-admin-mail" id="opAdminWho"></b>
+                  <button type="button" class="op-pill" id="opLogoutBtn">
+                    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20H10"/><path d="m15 8 4 4-4 4"/><path d="M19 12H9.5"/></svg>
+                    <span data-i18n="op.admin.exit">Cerrar sesión</span>
+                  </button>
+                </span>
+              </div>
             </div>
+            <p class="op-note" id="opNote" role="status" aria-live="polite" hidden></p>
             <ul class="op-list" id="opList"></ul>
+            <p class="op-empty" id="opEmpty" hidden data-i18n="op.empty">Todavía no hay opiniones publicadas.</p>
           </div>
 
           <form class="composer op-form" id="opForm" novalidate data-reveal="right">
             <h3 data-i18n="op.form.t">Deja tu opinión</h3>
-            <p data-i18n="op.form.s">Elige tus estrellas, escribe tu experiencia y envíamela por correo o por WhatsApp. La publicaré aquí tras revisarla.</p>
+            <p data-i18n="op.form.s">Elige tus estrellas, escribe tu experiencia y publícala: aparecerá al instante en el muro para todos los visitantes.</p>
             <div class="op-row">
               <div class="field" id="opFieldName">
                 <label for="opName" data-i18n="op.form.name">Tu nombre</label>
@@ -949,24 +961,57 @@
               <label for="opText" data-i18n="op.form.msg">Tu opinión</label>
               <textarea id="opText" name="text" maxlength="480" rows="4" placeholder="Cuéntame cómo fue tu experiencia…" data-i18n-placeholder="op.form.msgPh"></textarea>
             </div>
+            <div class="op-hp" aria-hidden="true">
+              <label for="opSite">No rellenes este campo</label>
+              <input id="opSite" name="website" type="text" tabindex="-1" autocomplete="off">
+            </div>
             <div class="composer-actions">
-              <button type="submit" class="btn btn-primary" data-channel="mail">
-                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path d="m3.5 7.5 8.5 6 8.5-6"/></svg>
-                <span data-i18n="op.form.mail">Enviar por correo</span>
-              </button>
-              <button type="submit" class="btn btn-ghost" data-channel="wa">
-                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.5l1.4-4.4A8.2 8.2 0 1 1 8 19.2l-4.5 1.3Z"/><path d="M8.8 9.2c.4 2.6 2.4 4.6 5 5l1-1.3 1.7.9c-.3 1.2-1.4 1.9-2.6 1.7-3.4-.6-6.1-3.3-6.7-6.7-.2-1.2.5-2.3 1.7-2.6l.9 1.7-1 1.3Z"/></svg>
-                <span data-i18n="op.form.wa">Enviar por WhatsApp</span>
+              <button type="submit" class="btn btn-primary" id="opSubmit">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5"/><path d="m5.5 11.5 6.5-6.5 6.5 6.5"/></svg>
+                <span data-i18n="op.form.send">Publicar opinión</span>
               </button>
             </div>
             <p class="hint">
               <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
-              <span data-i18n="op.form.hint">El mensaje se abre en tu correo o en WhatsApp con la opinión lista para que la revises antes de enviarla.</span>
+              <span data-i18n="op.form.hint">Tu opinión se publica al instante y se guarda en el tablón. Escríbela con respeto y sin enlaces: el dueño puede ocultarla o eliminarla.</span>
             </p>
             <p class="op-done" id="opDone" role="status" aria-live="polite" hidden>
               <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m4.5 12.5 5 5 10-11"/></svg>
               <span id="opDoneText"></span>
             </p>
+            <p class="op-owner">
+              <button type="button" class="op-owner-link" id="opOwnerOpen" aria-expanded="false" aria-controls="opAdminForm">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>
+                <span data-i18n="op.owner.link">¿Eres el dueño? Administrar opiniones</span>
+              </button>
+            </p>
+          </form>
+
+          <form class="composer op-admin" id="opAdminForm" novalidate hidden>
+            <div class="op-admin-head">
+              <h3 data-i18n="op.admin.t">Acceso del dueño</h3>
+              <button type="button" class="op-admin-x" id="opAdminClose" aria-label="Cerrar" data-i18n-aria="op.admin.close">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+              </button>
+            </div>
+            <p data-i18n="op.admin.s">Entra con tu cuenta de administración para ocultar, volver a mostrar o eliminar opiniones.</p>
+            <div class="op-admin-fields">
+              <div class="field">
+                <label for="opAdminEmail" data-i18n="op.admin.email">Correo</label>
+                <input id="opAdminEmail" name="email" type="email" autocomplete="username" maxlength="120" placeholder="tu@correo.com" data-i18n-placeholder="op.admin.emailPh">
+              </div>
+              <div class="field">
+                <label for="opAdminPass" data-i18n="op.admin.pass">Contraseña</label>
+                <input id="opAdminPass" name="password" type="password" autocomplete="current-password" maxlength="120" placeholder="Tu contraseña" data-i18n-placeholder="op.admin.passPh">
+              </div>
+            </div>
+            <div class="composer-actions">
+              <button type="submit" class="btn btn-primary" id="opAdminSubmit">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>
+                <span data-i18n="op.admin.enter">Entrar</span>
+              </button>
+            </div>
+            <p class="op-admin-err" id="opAdminErr" role="alert" hidden></p>
           </form>
         </div>
       </div>
@@ -1134,9 +1179,9 @@
     </div>
   </div>
 
-  <script src="js/opinions.js?v=9"></script>
+  <script src="js/opinions.js?v=11"></script>
   <script src="js/certificates.js?v=10"></script>
-  <script src="js/i18n.js?v=15"></script>
-  <script src="js/main.js?v=14"></script>
+  <script src="js/i18n.js?v=16"></script>
+  <script src="js/main.js?v=15"></script>
 </body>
 </html>

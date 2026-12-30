@@ -809,50 +809,167 @@
   }
 
   /* ------------------------------------------------------------------
-     Opiniones: muro (publicadas + pendientes locales) y formulario
+     Opiniones: tablón público (Supabase, solo fetch) + panel del dueño
      ------------------------------------------------------------------ */
-  var OP_KEY = 'ac-opinions';
-  var OP_WALL_MIN = 3; // opiniones publicadas necesarias para mostrar el muro
-  var OP_PUBLISHED = (window.AC_OPINIONS && Array.isArray(window.AC_OPINIONS.published)) ? window.AC_OPINIONS.published : [];
+  var SB_CFG = window.AC_SUPABASE || {};
+  var SB_URL_RAW = String(SB_CFG.url || '').trim().replace(/\/+$/, '');
+  var SB_URL = /^https:\/\/[a-z0-9.-]+\.supabase\.co$/i.test(SB_URL_RAW) ? SB_URL_RAW : '';
+  var SB_KEY = typeof SB_CFG.anonKey === 'string' && SB_CFG.anonKey.length > 20 && SB_CFG.anonKey.indexOf('TU-') !== 0 ? SB_CFG.anonKey : '';
+  var SB_OK = !!(SB_URL && SB_KEY);
+  var OP_SESSION_KEY = 'ac-op-admin';
+  var OP_LIMIT = 60;
+  var OP_NOTE_TIMEOUT = 5000;
+
   var opList = document.getElementById('opList');
   var opWall = opList ? opList.closest('.wall') : null;
   var opGrid = opList ? opList.closest('.opinions-grid') : null;
   var opCount = document.getElementById('opCount');
   var opDone = document.getElementById('opDone');
   var opDoneText = document.getElementById('opDoneText');
-  var opLocal = loadLocalOpinions();
+  var opEmpty = document.getElementById('opEmpty');
+  var opNote = document.getElementById('opNote');
+  var opAdminForm = document.getElementById('opAdminForm');
+  var opAdminErr = document.getElementById('opAdminErr');
+  var opAdminEmail = document.getElementById('opAdminEmail');
+  var opAdminPass = document.getElementById('opAdminPass');
+  var opAdminSubmit = document.getElementById('opAdminSubmit');
+  var opAdminBar = document.getElementById('opAdminBar');
+  var opAdminWho = document.getElementById('opAdminWho');
+  var opLogout = document.getElementById('opLogoutBtn');
+  var opOwnerOpen = document.getElementById('opOwnerOpen');
+  var opAdminClose = document.getElementById('opAdminClose');
 
-  function loadLocalOpinions() {
+  var opItems = [];
+  var opLoaded = false;
+  var opLoading = null;
+  var opRefreshing = null;
+  var opNoteKind = '';
+  var opNoteTimer = null;
+  var opSession = loadOpSession();
+
+  function loadOpSession() {
     try {
-      var raw = JSON.parse(localStorage.getItem(OP_KEY) || '[]');
-      return Array.isArray(raw) ? raw : [];
-    } catch (e) { return []; }
+      var s = JSON.parse(sessionStorage.getItem(OP_SESSION_KEY) || 'null');
+      if (s && s.token && (s.refresh || s.exp > Date.now() + 30000)) return s;
+    } catch (e) {}
+    return null;
   }
-  function saveLocalOpinions() {
-    try { localStorage.setItem(OP_KEY, JSON.stringify(opLocal.slice(0, 30))); } catch (e) {}
+  function saveOpSession(s) {
+    try {
+      if (s) sessionStorage.setItem(OP_SESSION_KEY, JSON.stringify(s));
+      else sessionStorage.removeItem(OP_SESSION_KEY);
+    } catch (e) {}
   }
-  function opKey(o) {
-    return String(o.name || '').trim().toLowerCase() + '|' + String(o.text || '').trim().toLowerCase();
+  function opIsAdmin() {
+    return !!(opSession && opSession.token && opSession.exp > Date.now() + 30000);
   }
-  function normOp(o, local) {
-    var rating = Math.round(Number(o.rating));
+  function storeOpToken(j, email) {
+    opSession = {
+      token: String(j.access_token || ''),
+      refresh: String(j.refresh_token || ''),
+      exp: Date.now() + (Number(j.expires_in) || 3600) * 1000,
+      email: String(email || (j.user && j.user.email) || '')
+    };
+    saveOpSession(opSession);
+  }
+  function endOpSession() {
+    opSession = null;
+    saveOpSession(null);
+  }
+
+  function sbRequest(path, opts) {
+    opts = opts || {};
+    var headers = { apikey: SB_KEY, Accept: 'application/json' };
+    if (opts.body !== undefined) headers['Content-Type'] = 'application/json';
+    if (opts.prefer) headers.Prefer = opts.prefer;
+    headers.Authorization = 'Bearer ' + ((opts.auth && opSession && opSession.token) ? opSession.token : SB_KEY);
+    return fetch(SB_URL + path, {
+      method: opts.method || 'GET',
+      headers: headers,
+      body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
+      cache: 'no-store'
+    }).then(function (res) {
+      return res.text().then(function (txt) {
+        var data = null;
+        if (txt) {
+          try { data = JSON.parse(txt); } catch (e) { data = txt; }
+        }
+        return { ok: res.ok, status: res.status, data: data };
+      });
+    });
+  }
+
+  function refreshOpSession() {
+    if (!opSession || !opSession.refresh || !SB_OK) return Promise.resolve(false);
+    if (opRefreshing) return opRefreshing;
+    var email = opSession.email;
+    opRefreshing = sbRequest('/auth/v1/token?grant_type=refresh_token', {
+      method: 'POST',
+      body: { refresh_token: opSession.refresh }
+    }).then(function (r) {
+      opRefreshing = null;
+      if (r.ok && r.data && r.data.access_token) {
+        storeOpToken(r.data, email);
+        return true;
+      }
+      return false;
+    }, function () {
+      opRefreshing = null;
+      return false;
+    });
+    return opRefreshing;
+  }
+  function ensureOpToken() {
+    if (!opSession || !opSession.token || !SB_OK) return Promise.resolve(false);
+    if (opSession.exp > Date.now() + 60000) return Promise.resolve(true);
+    return refreshOpSession();
+  }
+
+  var OP_NOTE_KEYS = { load: 'op.load.err', expired: 'op.admin.expired', action: 'op.admin.err' };
+  function applyOpNote() {
+    if (!opNote) return;
+    opNote.hidden = !opNoteKind;
+    opNote.textContent = opNoteKind ? t(OP_NOTE_KEYS[opNoteKind] || opNoteKind) : '';
+  }
+  function setOpNote(kind) {
+    opNoteKind = kind || '';
+    clearTimeout(opNoteTimer);
+    applyOpNote();
+    if (opNoteKind) {
+      opNoteTimer = setTimeout(function () {
+        opNoteKind = '';
+        applyOpNote();
+        renderOpinions();
+      }, OP_NOTE_TIMEOUT);
+    }
+  }
+
+  function normOp(row) {
+    var rating = Math.round(Number(row.rating));
     if (!(rating >= 1 && rating <= 5)) rating = 5;
-    var ts = Number(o.ts);
-    if (!ts) ts = Date.parse(String(o.date || '') + 'T12:00:00') || 0;
     return {
-      id: String(o.id || ''),
-      name: String(o.name || '').trim().slice(0, 60),
-      role: String(o.role || '').trim().slice(0, 60),
+      id: String(row.id || ''),
+      name: String(row.name || '').trim().slice(0, 60),
+      role: String(row.role || '').trim().slice(0, 60),
       rating: rating,
-      text: String(o.text || '').trim().slice(0, 480),
-      ts: ts,
-      local: !!local
+      text: String(row.text || '').trim().slice(0, 480),
+      ts: Date.parse(row.created_at || '') || 0,
+      hidden: !!row.hidden
     };
   }
+  function sortOpItems() {
+    opItems.sort(function (a, b) {
+      return ((a.hidden ? 1 : 0) - (b.hidden ? 1 : 0)) || (b.ts - a.ts);
+    });
+  }
+
+  var OP_ICO_EYE = '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/>';
+  var OP_ICO_EYE_OFF = '<path d="M4 4l16 16"/><path d="M10.6 6.1A9.6 9.6 0 0 1 12 6c6 0 9.5 6 9.5 6a16 16 0 0 1-2.7 3.4"/><path d="M6.4 7.6C4 9.3 2.5 12 2.5 12S6 18 12 18c1.2 0 2.3-.2 3.3-.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>';
+  var OP_ICO_TRASH = '<path d="M4 7h16"/><path d="M9.5 7V4.5h5V7"/><path d="M6.5 7l.9 12.5h9.2L17.5 7"/><path d="M10 11v5M14 11v5"/>';
 
   function opCard(o) {
     var li = document.createElement('li');
-    li.className = 'op-card' + (o.local ? ' is-pending' : '');
+    li.className = 'op-card' + (o.hidden ? ' is-hidden' : '');
 
     var av = document.createElement('span');
     av.className = 'op-av';
@@ -878,11 +995,10 @@
       who.appendChild(rl);
     }
     head.appendChild(who);
-    if (o.local) {
+    if (o.hidden) {
       var badge = document.createElement('span');
       badge.className = 'op-badge';
-      badge.textContent = t('op.pending');
-      badge.title = t('op.pending.tip');
+      badge.textContent = t('op.admin.hiddenBadge');
       head.appendChild(badge);
     }
     body.appendChild(head);
@@ -913,60 +1029,256 @@
     txt.textContent = o.text;
     body.appendChild(txt);
 
-    li.appendChild(av);
-    li.appendChild(body);
+    if (opIsAdmin()) {
+      var acts = document.createElement('div');
+      acts.className = 'op-actions';
 
-    if (o.local) {
+      var toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'op-pill';
+      toggle.innerHTML = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">' + (o.hidden ? OP_ICO_EYE : OP_ICO_EYE_OFF) + '</svg><span></span>';
+      toggle.querySelector('span').textContent = t(o.hidden ? 'op.admin.show' : 'op.admin.hide');
+      toggle.addEventListener('click', function () {
+        if (li.classList.contains('is-busy')) return;
+        li.classList.add('is-busy');
+        setOpinionHidden(o, !o.hidden).then(function (done) {
+          if (!done) li.classList.remove('is-busy');
+        });
+      });
+      acts.appendChild(toggle);
+
       var del = document.createElement('button');
       del.type = 'button';
-      del.className = 'op-del';
-      del.setAttribute('aria-label', t('op.remove'));
-      del.title = t('op.remove');
-      del.innerHTML = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+      del.className = 'op-pill is-danger';
+      del.innerHTML = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">' + OP_ICO_TRASH + '</svg><span></span>';
+      del.querySelector('span').textContent = t('op.admin.del');
       del.addEventListener('click', function () {
-        opLocal = opLocal.filter(function (x) { return String(x.id) !== o.id; });
-        saveLocalOpinions();
-        renderOpinions();
+        if (li.classList.contains('is-busy')) return;
+        if (!window.confirm(t('op.admin.delConfirm'))) return;
+        li.classList.add('is-busy');
+        deleteOpinion(o).then(function (done) {
+          if (!done) li.classList.remove('is-busy');
+        });
       });
-      li.appendChild(del);
+      acts.appendChild(del);
+
+      body.appendChild(acts);
     }
+
+    li.appendChild(av);
+    li.appendChild(body);
     return li;
   }
 
   function renderOpinions() {
     if (!opList) return;
+    var admin = opIsAdmin();
+    var items = [];
     var pubItems = [];
-    var localItems = [];
-    var seen = {};
-    OP_PUBLISHED.forEach(function (o) {
-      var n = normOp(o, false);
-      if (!n.name || !n.text || seen[opKey(n)]) return;
-      seen[opKey(n)] = true;
-      pubItems.push(n);
+    opItems.forEach(function (o) {
+      if (!admin && o.hidden) return;
+      items.push(o);
+      if (!o.hidden) pubItems.push(o);
     });
-    opLocal.forEach(function (o) {
-      var n = normOp(o, true);
-      if (!n.name || !n.text || seen[opKey(n)]) return;
-      seen[opKey(n)] = true;
-      localItems.push(n);
-    });
-    var items = pubItems.concat(localItems).sort(function (a, b) { return b.ts - a.ts; });
 
-    var showWall = pubItems.length >= OP_WALL_MIN || localItems.length > 0;
+    if (admin && opAdminForm) opAdminForm.hidden = true;
+    if (opAdminBar) opAdminBar.hidden = !admin;
+    if (opAdminWho) opAdminWho.textContent = admin ? (opSession.email || '') : '';
+    if (opOwnerOpen) {
+      opOwnerOpen.hidden = admin;
+      if (admin) opOwnerOpen.setAttribute('aria-expanded', 'false');
+    }
+
+    var showWall = admin || pubItems.length > 0 || !!opNoteKind;
     if (opWall) opWall.hidden = !showWall;
     if (opGrid) opGrid.classList.toggle('is-solo', !showWall);
 
     opList.textContent = '';
     if (showWall) items.forEach(function (o) { opList.appendChild(opCard(o)); });
+    if (opEmpty) opEmpty.hidden = !(admin && opLoaded && opItems.length === 0);
 
     if (opCount) {
       opCount.hidden = pubItems.length === 0;
-      opCount.textContent = '';
-      if (pubItems.length) {
-        var key = pubItems.length === 1 ? 'op.count.one' : 'op.count.many';
-        opCount.textContent = t(key).replace('{n}', pubItems.length);
-      }
+      opCount.textContent = pubItems.length
+        ? t(pubItems.length === 1 ? 'op.count.one' : 'op.count.many').replace('{n}', pubItems.length)
+        : '';
     }
+    applyOpNote();
+  }
+
+  function loadOpinions() {
+    if (!opList) return Promise.resolve();
+    if (opLoading) return opLoading;
+    if (!SB_OK) {
+      opLoaded = true;
+      renderOpinions();
+      return Promise.resolve();
+    }
+    opLoading = ensureOpToken().then(function (valid) {
+      if (opSession && !valid) {
+        endOpSession();
+        setOpNote('expired');
+      }
+      return sbRequest('/rest/v1/opinions?select=id,name,role,rating,text,hidden,created_at&order=created_at.desc&limit=' + OP_LIMIT, { auth: true });
+    }).then(function (r) {
+      if (r.ok && Array.isArray(r.data)) {
+        opItems = r.data.map(normOp).filter(function (o) { return o.id && o.name && o.text; });
+        sortOpItems();
+        opLoaded = true;
+        if (opNoteKind === 'load') setOpNote('');
+        renderOpinions();
+      } else {
+        setOpNote('load');
+        renderOpinions();
+      }
+    }, function () {
+      setOpNote('load');
+      renderOpinions();
+    }).then(function () {
+      opLoading = null;
+    });
+    return opLoading;
+  }
+
+  function opAdminRequest(method, path, body) {
+    if (!SB_OK) {
+      setOpNote('action');
+      renderOpinions();
+      return Promise.resolve(false);
+    }
+    return ensureOpToken().then(function (valid) {
+      if (!valid) {
+        endOpSession();
+        setOpNote('expired');
+        renderOpinions();
+        return false;
+      }
+      return sbRequest(path, { method: method, body: body, auth: true, prefer: 'return=minimal' }).then(function (r) {
+        if (r.status === 401 || r.status === 403) {
+          endOpSession();
+          setOpNote('expired');
+          renderOpinions();
+          return false;
+        }
+        if (!r.ok) {
+          setOpNote('action');
+          renderOpinions();
+          return false;
+        }
+        setOpNote('');
+        return true;
+      });
+    }, function () {
+      setOpNote('action');
+      renderOpinions();
+      return false;
+    });
+  }
+
+  function setOpinionHidden(o, hidden) {
+    return opAdminRequest('PATCH', '/rest/v1/opinions?id=eq.' + encodeURIComponent(o.id), { hidden: hidden }).then(function (ok) {
+      if (!ok) return false;
+      o.hidden = hidden;
+      sortOpItems();
+      renderOpinions();
+      return true;
+    });
+  }
+  function deleteOpinion(o) {
+    return opAdminRequest('DELETE', '/rest/v1/opinions?id=eq.' + encodeURIComponent(o.id)).then(function (ok) {
+      if (!ok) return false;
+      opItems = opItems.filter(function (x) { return x.id !== o.id; });
+      renderOpinions();
+      return true;
+    });
+  }
+
+  function setOpAdminErr(msg) {
+    if (!opAdminErr) return;
+    opAdminErr.hidden = !msg;
+    opAdminErr.textContent = msg || '';
+  }
+
+  if (opAdminForm) {
+    if (opAdminEmail) opAdminEmail.addEventListener('input', function () { setOpAdminErr(''); });
+    if (opAdminPass) opAdminPass.addEventListener('input', function () { setOpAdminErr(''); });
+
+    opAdminForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var email = (opAdminEmail && opAdminEmail.value || '').trim();
+      var pass = (opAdminPass && opAdminPass.value) || '';
+      if (!email || !pass) {
+        setOpAdminErr(t('op.admin.empty'));
+        (email ? opAdminPass : opAdminEmail).focus();
+        return;
+      }
+      if (!SB_OK) {
+        setOpAdminErr(t('op.admin.net'));
+        return;
+      }
+      setOpAdminErr('');
+      if (opAdminSubmit) opAdminSubmit.disabled = true;
+      sbRequest('/auth/v1/token?grant_type=password', {
+        method: 'POST',
+        body: { email: email, password: pass }
+      }).then(function (r) {
+        if (opAdminSubmit) opAdminSubmit.disabled = false;
+        if (r.ok && r.data && r.data.access_token) {
+          storeOpToken(r.data, email);
+          if (opAdminPass) opAdminPass.value = '';
+          opAdminForm.hidden = true;
+          opLoaded = false;
+          loadOpinions();
+          return;
+        }
+        var code = String((r.data && (r.data.error_code || r.data.error)) || '');
+        var badCreds = r.status === 400 || r.status === 401 || /invalid|grant|credential|email_not_confirmed/i.test(code);
+        setOpAdminErr(t(badCreds ? 'op.admin.bad' : 'op.admin.net'));
+      }, function () {
+        if (opAdminSubmit) opAdminSubmit.disabled = false;
+        setOpAdminErr(t('op.admin.net'));
+      });
+    });
+  }
+
+  if (opLogout) {
+    opLogout.addEventListener('click', function () {
+      if (SB_OK && opSession && opSession.token) {
+        sbRequest('/auth/v1/logout', { method: 'POST', auth: true }).then(function () {}, function () {});
+      }
+      endOpSession();
+      setOpNote('');
+      if (opOwnerOpen) opOwnerOpen.setAttribute('aria-expanded', 'false');
+      renderOpinions();
+      loadOpinions();
+    });
+  }
+
+  if (opOwnerOpen && opAdminForm) {
+    opOwnerOpen.addEventListener('click', function () {
+      var willOpen = opAdminForm.hidden;
+      opAdminForm.hidden = !willOpen;
+      opOwnerOpen.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      setOpAdminErr('');
+      renderOpinions();
+      if (willOpen && opAdminEmail) {
+        try { opAdminEmail.focus({ preventScroll: true }); } catch (e) { try { opAdminEmail.focus(); } catch (e2) {} }
+        if (opAdminForm.scrollIntoView) {
+          try { opAdminForm.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest' }); } catch (e3) {}
+        }
+      }
+    });
+  }
+  if (opAdminClose && opAdminForm) {
+    opAdminClose.addEventListener('click', function () {
+      opAdminForm.hidden = true;
+      if (opOwnerOpen) {
+        opOwnerOpen.setAttribute('aria-expanded', 'false');
+        try { opOwnerOpen.focus({ preventScroll: true }); } catch (e) {}
+      }
+      setOpAdminErr('');
+      renderOpinions();
+    });
   }
 
   var opForm = document.getElementById('opForm');
@@ -974,6 +1286,8 @@
     var opName = document.getElementById('opName');
     var opRole = document.getElementById('opRole');
     var opText = document.getElementById('opText');
+    var opSite = document.getElementById('opSite');
+    var opSubmit = document.getElementById('opSubmit');
     var opFieldName = document.getElementById('opFieldName');
     var opFieldText = document.getElementById('opFieldText');
 
@@ -1003,6 +1317,7 @@
 
     opForm.addEventListener('submit', function (e) {
       e.preventDefault();
+      if (opSite && opSite.value) return;
       var name = (opName && opName.value || '').trim().slice(0, 60);
       var role = (opRole && opRole.value || '').trim().slice(0, 60);
       var text = (opText && opText.value || '').trim().slice(0, 480);
@@ -1011,42 +1326,46 @@
       if (!(rating >= 1 && rating <= 5)) rating = 5;
 
       var bad = false;
-      if (!name) { setOpErr(opFieldName, 'op.err.name'); bad = true; }
+      if (name.length < 2) { setOpErr(opFieldName, 'op.err.name'); bad = true; }
       if (text.length < 10) { setOpErr(opFieldText, 'op.err.text'); bad = true; }
+      if (!bad && /(https?:\/\/|www\.)/i.test(name + ' ' + role + ' ' + text)) {
+        setOpErr(opFieldText, 'op.err.link');
+        bad = true;
+      }
       if (bad) {
         var firstBad = opForm.querySelector('.field.invalid input, .field.invalid textarea');
         if (firstBad) firstBad.focus();
         return;
       }
-
-      var entry = {
-        id: 'o' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
-        name: name, role: role, rating: rating, text: text,
-        ts: Date.now(), lang: currentLang
-      };
-      opLocal.unshift(entry);
-      opLocal = opLocal.slice(0, 30);
-      saveLocalOpinions();
-      renderOpinions();
-
-      var starsLine = '★'.repeat(rating) + '☆'.repeat(5 - rating) + ' (' + t('op.ratingValue').replace('{r}', rating) + ')';
-      var lines = [starsLine, t('op.msg.name') + ': ' + name];
-      if (role) lines.push(t('op.msg.role') + ': ' + role);
-      lines.push(t('op.msg.text') + ': ' + text);
-      var body = lines.join('\n');
-      var channel = (e.submitter && e.submitter.dataset && e.submitter.dataset.channel) || 'mail';
-      if (channel === 'wa') {
-        window.open('https://wa.me/18094576247?text=' + encodeURIComponent(t('op.wa.greeting') + '\n\n' + body), '_blank', 'noopener,noreferrer');
-      } else {
-        var subject = (t('op.mail.subject') + ' — ' + name).slice(0, 120);
-        window.location.href = 'mailto:mikrostudio.dev@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+      if (!SB_OK) {
+        setOpErr(opFieldText, 'op.err.send');
+        return;
       }
 
-      opForm.reset();
-      if (opDoneText) opDoneText.textContent = t(channel === 'wa' ? 'op.ok.wa' : 'op.ok.mail').replace('{name}', entry.name);
-      if (opDone) opDone.hidden = false;
+      if (opDone) opDone.hidden = true;
+      if (opSubmit) opSubmit.disabled = true;
+      sbRequest('/rest/v1/opinions', {
+        method: 'POST',
+        body: { name: name, role: role, rating: rating, text: text, lang: currentLang },
+        prefer: 'return=minimal'
+      }).then(function (r) {
+        if (opSubmit) opSubmit.disabled = false;
+        if (!r.ok) {
+          setOpErr(opFieldText, (r.status === 400 || r.status === 403) ? 'op.err.link' : 'op.err.send');
+          return;
+        }
+        opForm.reset();
+        if (opDoneText) opDoneText.textContent = t('op.ok.pub').replace('{name}', name);
+        if (opDone) opDone.hidden = false;
+        loadOpinions();
+      }, function () {
+        if (opSubmit) opSubmit.disabled = false;
+        setOpErr(opFieldText, 'op.err.send');
+      });
     });
   }
+
+  if (opList) loadOpinions();
 
   /* ------------------------------------------------------------------
      Certificados (datos en js/certificates.js)

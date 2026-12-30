@@ -1039,6 +1039,18 @@ body.cert-open { overflow: hidden; }
 .wall[hidden] { display: none; }
 .wall-head { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; flex-wrap: wrap; }
 .wall-head h3 { font-family: var(--font-display); font-weight: 600; font-size: 1.22rem; letter-spacing: -0.02em; }
+.wall-tools { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.op-admin-bar { display: inline-flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.op-admin-bar[hidden] { display: none; }
+.op-admin-who { font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--faint); }
+.op-admin-mail { max-width: 13rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-mono); font-size: 0.66rem; font-weight: 500; color: var(--faint); }
+.op-note {
+  margin-top: 0.9rem; display: block; padding: 0.55rem 0.85rem; border-radius: 999px;
+  font-size: 0.8rem; line-height: 1.4; color: var(--sub-text); border: 1px solid var(--sub-line); background: var(--sub-soft);
+}
+.op-note[hidden] { display: none; }
+.op-empty { margin-top: 1.1rem; color: var(--faint); font-size: 0.9rem; }
+.op-empty[hidden] { display: none; }
 .wall-count {
   font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-text);
   padding: 0.32rem 0.7rem; border-radius: 999px; border: 1px solid var(--accent-line); background: var(--accent-soft); white-space: nowrap;
@@ -1055,7 +1067,9 @@ body.cert-open { overflow: hidden; }
 }
 @keyframes opIn { from { opacity: 0; transform: translateY(10px); } }
 .op-card:hover { border-color: var(--accent-line); }
-.op-card.is-pending { border-style: dashed; border-color: var(--accent-line); background: color-mix(in srgb, var(--accent-soft) 55%, transparent); padding-right: 3rem; }
+.op-card.is-hidden { opacity: 0.58; border-style: dashed; }
+.op-card.is-hidden:hover { opacity: 1; }
+.op-card.is-busy .op-pill { opacity: 0.5; pointer-events: none; }
 .op-av {
   width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; flex: none;
   font-family: var(--font-display); font-weight: 700; font-size: 0.82rem; letter-spacing: -0.02em; color: #fff;
@@ -1069,20 +1083,26 @@ body.cert-open { overflow: hidden; }
 .op-who small { display: block; margin-top: 0.1rem; color: var(--faint); font-size: 0.76rem; line-height: 1.3; overflow-wrap: anywhere; }
 .op-badge {
   flex: none; font-family: var(--font-mono); font-size: 0.62rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase;
-  color: var(--accent-text); padding: 0.28rem 0.6rem; border-radius: 999px; border: 1px dashed var(--accent-line);
-  background: color-mix(in srgb, var(--surface) 60%, transparent); cursor: help;
+  color: var(--faint); padding: 0.28rem 0.6rem; border-radius: 999px; border: 1px dashed var(--line-2);
+  background: color-mix(in srgb, var(--surface) 60%, transparent);
 }
 .op-meta { margin-top: 0.45rem; display: flex; align-items: center; flex-wrap: wrap; gap: 0.35rem 0.6rem; }
 .op-stars { font-size: 0.92rem; letter-spacing: 0.12em; line-height: 1; color: var(--star); }
 .op-date { font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.04em; color: var(--faint); }
 .op-text { margin-top: 0.55rem; color: var(--muted); font-size: 0.93rem; line-height: 1.62; overflow-wrap: anywhere; white-space: pre-line; }
-.op-del {
-  position: absolute; top: 0.7rem; right: 0.7rem; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%;
-  color: var(--faint); border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 70%, transparent);
-  transition: color 0.25s, border-color 0.25s, background-color 0.25s, transform 0.3s var(--ease-spring);
+.op-actions { margin-top: 0.8rem; display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.op-pill {
+  display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.36rem 0.72rem; border-radius: 999px;
+  font-family: var(--font-mono); font-size: 0.64rem; letter-spacing: 0.08em; text-transform: uppercase; line-height: 1;
+  color: var(--muted); border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 70%, transparent);
+  transition: color 0.25s, border-color 0.25s, background-color 0.25s;
 }
-.op-del .ico { width: 13px; height: 13px; }
-.op-del:hover { color: var(--text); border-color: var(--line-2); background: var(--accent-soft); }
+.op-pill .ico { width: 13px; height: 13px; flex: none; }
+.op-pill:hover { color: var(--text); border-color: var(--line-2); background: var(--accent-soft); }
+.op-pill.is-danger { color: #b4232a; border-color: rgba(180, 35, 42, 0.35); }
+.op-pill.is-danger:hover { color: #8f1b21; border-color: rgba(180, 35, 42, 0.6); background: rgba(180, 35, 42, 0.1); }
+html[data-theme='dark'] .op-pill.is-danger { color: #ff8b8f; border-color: rgba(255, 139, 143, 0.35); }
+html[data-theme='dark'] .op-pill.is-danger:hover { color: #ffb0b3; border-color: rgba(255, 139, 143, 0.6); background: rgba(255, 139, 143, 0.12); }
 
 /* Formulario de opinión */
 .op-form { display: flex; flex-direction: column; gap: 0.9rem; }
@@ -1105,9 +1125,36 @@ body.cert-open { overflow: hidden; }
 }
 .op-form .op-done[hidden] { display: none; }
 .op-form .op-done .ico { width: 17px; height: 17px; margin-top: 2px; color: var(--text); stroke-width: 2.4; }
+.op-hp { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
+.op-owner { margin-top: 0.2rem; text-align: right; }
+.op-owner-link {
+  display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.3rem 0.2rem; border-radius: 8px;
+  font-family: var(--font-mono); font-size: 0.64rem; letter-spacing: 0.08em; text-transform: uppercase; line-height: 1.2;
+  color: var(--faint); text-align: left; transition: color 0.25s;
+}
+.op-owner-link .ico { width: 14px; height: 14px; flex: none; }
+.op-owner-link:hover { color: var(--accent-text); }
+.op-owner-link[hidden] { display: none; }
+
+/* Panel del dueño */
+.opinions-grid > .op-admin { grid-column: 1 / -1; }
+.op-admin { display: flex; flex-direction: column; gap: 0.9rem; margin-top: 0.2rem; }
+.op-admin[hidden] { display: none; }
+.op-admin-head { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; }
+.op-admin-x {
+  width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: 50%;
+  color: var(--faint); border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 70%, transparent);
+  transition: color 0.25s, border-color 0.25s, background-color 0.25s;
+}
+.op-admin-x .ico { width: 14px; height: 14px; }
+.op-admin-x:hover { color: var(--text); border-color: var(--line-2); background: var(--accent-soft); }
+.op-admin-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem; }
+.op-admin > .op-admin-err { color: #b4232a; font-size: 0.82rem; font-weight: 500; }
+html[data-theme='dark'] .op-admin > .op-admin-err { color: #ff8b8f; }
+.op-admin-err[hidden] { display: none; }
 
 @media (max-width: 900px) { .opinions-grid { grid-template-columns: 1fr; } }
-@media (max-width: 560px) { .op-row { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .op-row, .op-admin-fields { grid-template-columns: 1fr; } }
 
 /* ==========================================================================
    Footer
@@ -1731,11 +1778,8 @@ html[data-theme='light'] .bp-logo { filter: drop-shadow(0 12px 22px rgba(14, 14,
 /* Opiniones */
 .wall-count { color: var(--sub-text); border-color: var(--sub-line); background: var(--sub-soft); }
 .op-card:hover { border-color: var(--sub-line); }
-.op-card.is-pending { border-color: var(--sub-line); }
-.op-badge { color: var(--sub-text); border-color: var(--sub-line); }
 .op-stars { color: var(--sub); }
 .op-av { background: linear-gradient(135deg, #8b6ff0, #2f2752); }
-.op-del:hover { color: var(--sub-text); border-color: var(--sub-line); }
 .op-form .stars label:hover, .op-form .stars label:hover ~ label,
 .op-form .stars input:checked ~ label, .op-form .stars input:checked + label { color: var(--sub); }
 .op-form .stars input:focus-visible + label { outline-color: var(--sub); }
